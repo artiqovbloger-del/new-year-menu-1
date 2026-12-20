@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qishki Kitob — Yangi Yil Restoran Menyusi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      color: #f8fafc;
+      background: radial-gradient(circle at top, #184a3d 0%, #0a1e1a 55%, #040b0a 100%);
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 40px;
+    }
+
+    /* Yengil qor yog'ishi effekti */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 10% 15%, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(3px 3px at 28% 55%, rgba(255, 255, 255, 0.55), transparent),
+        radial-gradient(2px 2px at 45% 25%, rgba(255, 255, 255, 0.75), transparent),
+        radial-gradient(3px 3px at 65% 70%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(2px 2px at 82% 35%, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(3px 3px at 94% 80%, rgba(255, 255, 255, 0.6), transparent);
+      background-size: 280px 280px;
+      animation: snowFall 14s linear infinite;
+    }
+
+    @keyframes snowFall {
+      0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
+      100% { background-position: 90px 560px, -70px 560px, 60px 560px, -80px 560px, 50px 560px, -40px 560px; }
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 18px 0;
+    }
+
+    /* Yuqori bayram banneri */
+    .promo-banner {
+      background: linear-gradient(90deg, #991b1b, #b45309, #991b1b);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fffbeb;
+      text-align: center;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      letter-spacing: 0.2px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .badge-top {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      color: #ffffff;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 span {
+      color: #fbbf24;
+    }
+
+    .subtitle {
+      color: #cbd5e1;
+      font-size: 15px;
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+
+    /* Radio boshqaruv (JS-siz kitob almashtirish) */
+    input[name="cuisine-book"] {
+      display: none;
+    }
+
+    /* IKKITA KITOB TANLOVI */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 34px;
+    }
+
+    @media (max-width: 680px) {
+      .books-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .book-card {
+      display: block;
+      cursor: pointer;
+      position: relative;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-left: 12px solid #fbbf24; /* Kitob muqovasi qirrasi */
+      border-radius: 10px 22px 22px 10px;
+      padding: 26px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    .book-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.48);
+    }
+
+    .book-tag {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fbbf24;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .book-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .book-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .book-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .book-cta {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .book-count {
+      font-size: 13px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    /* Faol kitob ko'rinishi */
+    #book-uzbek:checked ~ .books-grid label[for="book-uzbek"],
+    #book-europe:checked ~ .books-grid label[for="book-europe"] {
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.24), rgba(185, 28, 28, 0.2));
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.32), 0 20px 38px rgba(0, 0, 0, 0.55);
+    }
+
+    /* MENYU PANELLARI */
+    .menu-panel {
+      display: none;
+      background: rgba(255, 250, 240, 0.97);
+      color: #1e293b;
+      border-radius: 24px;
+      padding: 32px;
+      border: 2px solid rgba(251, 191, 36, 0.6);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+      animation: fadeIn 0.35s ease;
+    }
+
+    @media (max-width: 600px) {
+      .menu-panel {
+        padding: 20px;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #book-uzbek:checked ~ .menu-uzbek {
+      display: block;
+    }
+
+    #book-europe:checked ~ .menu-europe {
+      display: block;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 2px dashed #cbd5e1;
+    }
+
+    .panel-header h2 {
+      font-size: 26px;
+      color: #0f172a;
+    }
+
+    .panel-note {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #f59e0b;
+    }
+
+    /* Ichki bo'lim sarlavhalari */
+    .category-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #14532d;
+      margin: 26px 0 14px;
+      padding-left: 12px;
+      border-left: 4px solid #dc2626;
+    }
+
+    .category-title:first-of-type {
+      margin-top: 4px;
+    }
+
+    .dishes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .dish-card {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .dish-card:hover {
+      transform: translateY(-5px);
+      border-color: #fbbf24;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.13);
+    }
+
+    .badges-top {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .discount-badge {
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .tag-badge {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid #f59e0b;
+    }
+
+    .dish-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 29px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
+    }
+
+    .dish-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .dish-desc {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .prices {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .old-price {
+      font-size: 13px;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .new-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: #15803d;
+    }
+
+    .weight-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    /* Pastki qism (Footer) */
+    footer {
+      margin-top: 34px;
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      padding: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    footer strong {
+      color: #fbbf24;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-layer"></div>
+
+  <main class="page">
+    <div class="promo-banner">
+      Yangi Yil Aksiyasi: Barcha O'zbek va Yevropa taomlariga 15% – 30% gacha bayramona chegirma!
+    </div>
+
+    <header>
+      <div class="badge-top">UX/UI LOYIHA • YANGI YIL MENYUSI</div>
+      <h1><span>Qishki Kitob</span> Restorani</h1>
+      <p class="subtitle">
+        Ikkita menyu kitobidan birini tanlang — har bir kitob ichida asosiy taomlar, sho'rvalar/salatlar, ichimlik va desertlar chegirma bilan joylashtirilgan.
+      </p>
+    </header>
+
+    <!-- Standart holatda O'zbek kitobi ochiq turadi -->
+    <input type="radio" name="cuisine-book" id="book-uzbek" checked />
+    <input type="radio" name="cuisine-book" id="book-europe" />
+
+    <section class="books-grid" aria-label="Menyu kitoblarini tanlash">
+      <label for="book-uzbek" class="book-card">
+        <div class="book-tag">1-Kitob • Milliy Oshxona</div>
+        <div class="book-title">O'zbek Taomlari Kitobi</div>
+        <div class="book-desc">
+          Bayramona osh, cho'g'da pishgan kaboblar, issiq manti, sho'rva, milliy desert va ko'k choy.
+        </div>
+        <div class="book-meta">
+          <span class="book-cta">Kitobni ochish</span>
+          <span class="book-count">8 ta taom</span>
+        </div>
+      </label>
+
+      <label for="book-europe" class="book-card">
+        <div class="book-tag">2-Kitob • Yevropa Oshxonasi</div>
+        <div class="book-title">Yevropa Taomlari Kitobi</div>
+        <div class="book-desc">
+          Ribay steyk, qaymoqli pasta, pishloqli pitsa, Sezar salati, krem-sho'rva va bayramona desert.
+        </div>
+        <div class="book-meta">
+          <span class="book-cta">Kitobni ochish</span>
+          <span class="book-count">8 ta taom</span>
+        </div>
+      </label>
+    </section>
+
+    <!-- ==================== O'ZBEK TAOMLARI KITOBI ==================== -->
+    <section class="menu-panel menu-uzbek">
+      <div class="panel-header">
+        <h2>O'zbek Taomlari Kitobi</h2>
+        <span class="panel-note">Yangi yil chegirmasi faol</span>
+      </div>
+
+      <h3 class="category-title">Asosiy taomlar</h3>
+      <div class="dishes-grid">
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="tag-badge">Mashhur</span>
+            <span class="discount-badge">-20%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🍲</div>
+            <h4 class="dish-title">Bayramona To'y Osh</h4>
+            <p class="dish-desc">Mol go'shti, sarg'ish sabzi, no'xat, mayiz va zira bilan an'anaviy usulda damlangan osh.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">45 000</span>
+              <span class="new-price">36 000 so'm</span>
+            </div>
+            <span class="weight-label">350 g</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="discount-badge">-15%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🍖</div>
+            <h4 class="dish-title">Qovurg'a Kabob Seti</h4>
+            <p class="dish-desc">Cho'g'da pishirilgan yumshoq qo'y qovurg'asi, marinadlangan piyoz va issiq patir non.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">60 000</span>
+              <span class="new-price">51 000 so'm</span>
+            </div>
+            <span class="weight-label">300 g</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="discount-badge">-25%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🥟</div>
+            <h4 class="dish-title">Qishki Manti</h4>
+            <p class="dish-desc">Qo'lda kesilgan go'sht va piyozli manti (6 dona), ustiga qaymoq va ko'katli sous.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">40 000</span>
+              <span class="new-price">30 000 so'm</span>
+            </div>
+            <span class="weight-label">6 dona</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="tag-badge">Set</span>
+            <span class="discount-badge">-20%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🍛</div>
+            <h4 class="dish-title">Uyg'ur Lag'mon</h4>
+            <p class="dish-desc">Qo'lda cho'zilgan xamir, qovurilgan go'sht, bulg'or qalampiri va maxsus ziravorli sous.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">42 000</span>
+              <span class="new-price">33 600 so'm</span>
+            </div>
+            <span class="weight-label">400 g</span>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="category-title">Sho'rva va salatlar</h3>
+      <div class="dishes-grid">
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="discount-badge">-15%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🥣</div>
+            <h4 class="dish-title">Qo'y Go'shtli Qaynatma Sho'rva</h4>
+            <p class="dish-desc">Kartoshka, sabzi, no'xat va ko'katlar bilan uzoq qaynatilgan to'yimli issiq sho'rva.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">32 000</span>
+              <span class="new-price">27 200 so'm</span>
+            </div>
+            <span class="weight-label">350 ml</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="discount-badge">-20%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🥗</div>
+            <h4 class="dish-title">Achchiq-Chuchuk Salati</h4>
+            <p class="dish-desc">Yangi pomidor, yupqa to'g'ralgan piyoz, rayhon va zaytun moyi bilan.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">18 000</span>
+              <span class="new-price">14 400 so'm</span>
+            </div>
+            <span class="weight-label">200 g</span>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="category-title">Ichimlik va desertlar</h3>
+      <div class="dishes-grid">
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="discount-badge">-30%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🍵</div>
+            <h4 class="dish-title">Limonli Issiq Ko'k Choy</h4>
+            <p class="dish-desc">Yangi limon bo'laklari, yalpiz va novvot bilan damlangan choynak choy.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">15 000</span>
+              <span class="new-price">10 500 so'm</span>
+            </div>
+            <span class="weight-label">1 choynak</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="tag-badge">Yangi</span>
+            <span class="discount-badge">-20%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🍯</div>
+            <h4 class="dish-title">Asalli Chak-Chak</h4>
+            <p class="dish-desc">Qarsildoq xamir bo'laklari, tabiiy asal va maydalangan yong'oq bilan bezatilgan.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">25 000</span>
+              <span class="new-price">20 000 so'm</span>
+            </div>
+            <span class="weight-label">180 g</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== YEVROPA TAOMLARI KITOBI ==================== -->
+    <section class="menu-panel menu-europe">
+      <div class="panel-header">
+        <h2>Yevropa Taomlari Kitobi</h2>
+        <span class="panel-note">Yangi yil chegirmasi faol</span>
+      </div>
+
+      <h3 class="category-title">Asosiy taomlar</h3>
+      <div class="dishes-grid">
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="tag-badge">Mashhur</span>
+            <span class="discount-badge">-20%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🥩</div>
+            <h4 class="dish-title">Ribay Steyk & Garnir</h4>
+            <p class="dish-desc">Shirador mol steyki, rozmarinli kartoshka va maxsus sarimsoqli qalampir sousi bilan.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">95 000</span>
+              <span class="new-price">76 000 so'm</span>
+            </div>
+            <span class="weight-label">300 g</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="discount-badge">-15%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🍝</div>
+            <h4 class="dish-title">Fettuchini Alfredo</h4>
+            <p class="dish-desc">Qaymoqli sous, grilda pishgan tovuq filesi, qo'ziqorin va parmesan pishlog'i.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">52 000</span>
+              <span class="new-price">44 200 so'm</span>
+            </div>
+            <span class="weight-label">320 g</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="tag-badge">Set</span>
+            <span class="discount-badge">-25%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🍕</div>
+            <h4 class="dish-title">Pepperoni Bayram Pitsasi</h4>
+            <p class="dish-desc">Yupqa italyan xamiri, motsarella pishlog'i, pomidor sousi va achchiq pepperoni.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">72 000</span>
+              <span class="new-price">54 000 so'm</span>
+            </div>
+            <span class="weight-label">30 sm</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="discount-badge">-20%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🍔</div>
+            <h4 class="dish-title">Klasik Chizburger & Fri</h4>
+            <p class="dish-desc">Mol go'shti kotleti, chedder pishlog'i, tuzlangan bodring, sous va qarsildoq fri.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">48 000</span>
+              <span class="new-price">38 400 so'm</span>
+            </div>
+            <span class="weight-label">280 g</span>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="category-title">Sho'rva va salatlar</h3>
+      <div class="dishes-grid">
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="discount-badge">-15%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🥣</div>
+            <h4 class="dish-title">Qo'ziqorinli Krem-Sho'rva</h4>
+            <p class="dish-desc">Mayin shampion qo'ziqorini, qaymoq va qovurilgan sarimsoqli non bo'laklari bilan.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">34 000</span>
+              <span class="new-price">28 900 so'm</span>
+            </div>
+            <span class="weight-label">300 ml</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="tag-badge">Mashhur</span>
+            <span class="discount-badge">-20%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🥗</div>
+            <h4 class="dish-title">Tovuqli Sezar Salati</h4>
+            <p class="dish-desc">Aysberg barglari, gril tovuq, cherri pomidor, parmesan va klassik Sezar sousi.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">38 000</span>
+              <span class="new-price">30 400 so'm</span>
+            </div>
+            <span class="weight-label">250 g</span>
+          </div>
+        </article>
+      </div>
+
+      <h3 class="category-title">Ichimlik va desertlar</h3>
+      <div class="dishes-grid">
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="discount-badge">-30%</span>
+          </div>
+          <div>
+            <div class="dish-icon">☕</div>
+            <h4 class="dish-title">Qishki Kapuchino</h4>
+            <p class="dish-desc">Issiq espresso, mayin sut ko'pigi va dolchin (koritsa) hidi bilan.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">24 000</span>
+              <span class="new-price">16 800 so'm</span>
+            </div>
+            <span class="weight-label">250 ml</span>
+          </div>
+        </article>
+
+        <article class="dish-card">
+          <div class="badges-top">
+            <span class="tag-badge">Yangi</span>
+            <span class="discount-badge">-20%</span>
+          </div>
+          <div>
+            <div class="dish-icon">🍰</div>
+            <h4 class="dish-title">Qulupnayli Chizkeyk</h4>
+            <p class="dish-desc">Yumshoq pishloqli krem, qarsildoq asos va yangi qulupnay sousi bilan.</p>
+          </div>
+          <div class="price-row">
+            <div class="prices">
+              <span class="old-price">35 000</span>
+              <span class="new-price">28 000 so'm</span>
+            </div>
+            <span class="weight-label">160 g</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Qishki Kitob Restorani</strong> • Ish vaqti: 10:00 – 23:00 • Yangi yil chegirmalari 31-dekabrgacha amal qiladi
+    </footer>
+  </main>
+</body>
+</html>
